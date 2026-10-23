@@ -8,6 +8,6 @@ const SITE = 'https://dhaulistupa.com';
 export default defineConfig({
   site: SITE || undefined,
   output: 'static',
-  integrations: SITE ? [sitemap()] : [],
+  integrations: SITE ? [sitemap({ filter: page => !page.includes("/404") })] : [],
   vite: { plugins: [tailwindcss()] }
 });

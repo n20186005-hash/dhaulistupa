@@ -1,23 +1,7 @@
-# Dhauli photo sources
+# Retained photograph
 
-The page uses five local JPEGs under `public/images/` — confirmed real photographs. The list below maps each image to its Wikimedia Commons source and license; verify the license and attribution on each file page before deployment.
+`public/images/dhauli-hero.jpg` depicts Dhauli Shanti Stupa, photographed by Debashis Pradhan on 4 July 2010. Source: [Wikimedia Commons file page](https://commons.wikimedia.org/wiki/File:Dhauli-Giri-Shanti-Stupa-Bhubaneswar-Orissa.jpg). Licence: [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). The local image was visually matched to the exact source image and its author/date metadata and dimensions. It remains a historical photograph, not evidence of current conditions. Display sizing/cropping is disclosed beside the photograph; no new raster derivative is distributed.
 
-1. Hero / front exterior — `Dhauli-Giri-Shanti-Stupa-Bhubaneswar-Orissa.jpg`, Debashis Pradhan, CC BY-SA 3.0.
-   - File page: https://commons.wikimedia.org/wiki/File:Dhauli-Giri-Shanti-Stupa-Bhubaneswar-Orissa.jpg
-   - 1280 preview: https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Dhauli-Giri-Shanti-Stupa-Bhubaneswar-Orissa.jpg/1280px-Dhauli-Giri-Shanti-Stupa-Bhubaneswar-Orissa.jpg
-2. Front stair view — `Shanti Stupa, Dhauli 01.jpg`, Bernard Gagnon, CC BY-SA 3.0 / GFDL.
-   - File page: https://commons.wikimedia.org/wiki/File:Shanti_Stupa,_Dhauli_01.jpg
-   - 1280 preview: https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Shanti_Stupa%2C_Dhauli_01.jpg/1280px-Shanti_Stupa%2C_Dhauli_01.jpg
-3. Vertical exterior — `Dhauli Shanti Stupa.jpg`, NYK.PRIYA, CC BY-SA 4.0.
-   - File page: https://commons.wikimedia.org/wiki/File:Dhauli_Shanti_Stupa.jpg
-4. Buddha detail — `Buddha Sculpture at Shanti Stupa, Dhauli.jpg`, Wikimedia Commons file page.
-   - File page: https://commons.wikimedia.org/wiki/File:Buddha_Sculpture_at_Shanti_Stupa,_Dhauli.jpg
-5. Additional view — select a correctly licensed photo from:
-   - https://commons.wikimedia.org/wiki/Category:Views_from_Shanti_Stupa_(Dhauli)
+The prior front, detail, Buddha and view files are no longer distributed because their exact per-file rights were not independently established. No new original download or byte-for-byte remote match is claimed for the retained image.
 
-Required local target names:
-- `public/images/dhauli-hero.jpg`
-- `public/images/dhauli-front.jpg`
-- `public/images/dhauli-detail.jpg`
-- `public/images/dhauli-buddha.jpg`
-- `public/images/dhauli-view.jpg`
+Local hero SHA-256: `4217f32ddd83b6204acc403f85c5b56deb53f843fffde85f4568c2d54d83fda1`.

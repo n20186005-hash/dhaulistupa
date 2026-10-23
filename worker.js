@@ -14,14 +14,14 @@
  * front-end only ever renders the resulting plain-language suggestions.
  */
 
-const PLACE = { lat: 20.19245, lon: 85.839584, name: 'Dhauli Shanti Stupa' };
+const PLACE = { lat: 20.1924285, lon: 85.839466, name: 'Dhauli Shanti Stupa' };
 const CACHE_TTL = 1800; // seconds — refresh at most every 30 min
 const UPSTREAM_TTL = 600; // ask Cloudflare edge to cache the upstream response
 
 const OPEN_METEO = `https://api.open-meteo.com/v1/forecast?latitude=${PLACE.lat}&longitude=${PLACE.lon}`
-  + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m,uv_index`
+  + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m,wind_gusts_10m`
   + `&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,precipitation_sum,sunrise,sunset,uv_index_max,wind_gusts_10m_max,wind_speed_10m_max`
-  + `&timezone=Asia%2FKolkata&forecast_days=7`;
+  + `&timezone=Asia%2FKolkata&forecast_days=7&wind_speed_unit=kmh&precipitation_unit=mm&temperature_unit=celsius`;
 
 /* WMO weather interpretation codes -> {or, en, icon}. */
 function wmo(code) {
@@ -103,17 +103,17 @@ function buildAdvice(c, d) {
   // ---- Risk (safety), shown only when genuinely hazardous ----
   if (STORM.has(code)) {
     risk.push({ icon: '⚡', or: 'ବଜ୍ରପାତ ସମ୍ଭାବ୍ୟ — ପାହାଡ଼ ନ ଚଢ଼ନ୍ତୁ, ଗଛ ତଳେ ଛାଇଁ ନ ରହନ୍ତୁ, ନଦୀ/ଜଳରେ ଖେଳିବେ ନାହିଁ।', en: 'Lightning risk — no hill climb, no shelter under trees, avoid water.' });
-    activity.push({ icon: '🌊', or: 'ଜଳ କ୍ରୀଡ଼ା ଓ ଖୋଲା ପ୍ରକଳ୍ପ ସମ୍ଭବତଃ ବନ୍ଦ।', en: 'Water sports & open attractions likely closed.' });
+    activity.push({ icon: '🌊', or: 'ସ୍ଥାନୀୟ ସତର୍କତା ଯାଞ୍ଚ କରନ୍ତୁ; ଖୋଲା ଅଛି ବୋଲି ପୂର୍ବାଭାସରୁ ଧରନ୍ତୁ ନାହିଁ।', en: 'Check local alerts; a forecast does not establish whether an activity is open.' });
   }
   if (HEAVY_RAIN.has(code) || (d.precipSum ?? 0) >= 10) {
-    risk.push({ icon: '🌧️', or: 'ବର୍ଷା ପ୍ରବଳ — ଉପତ୍ୟକା ଓ ନିମ୍ନ ଅଞ୍ଚଳ ଏଡ଼ାନ୍ତୁ; ନାଓ/ରଜ୍ଜୁ ପରିବହନ ବନ୍ଦ ହୋଇପାରେ।', en: 'Heavy rain — avoid valleys/low areas; boats/cable cars may stop.' });
+    risk.push({ icon: '🌧️', or: 'ବର୍ଷା ପ୍ରବଳ — ପିଚ୍ଛିଳ ଚଢ଼ାଇ ଏଡ଼ାନ୍ତୁ ଓ ସ୍ଥାନୀୟ ସତର୍କତା ଅନୁସରଣ କରନ୍ତୁ।', en: 'Heavy rain — avoid slippery climbs and follow local alerts.' });
     items.push({ icon: '🧥', or: 'ରେନକୋଟ (ଲମ୍ବା ଛତା ନୁହେଁ, ବାୟୁ ବିରୁଦ୍ଧ)', en: 'Raincoat (no long umbrella — wind)' });
   }
   if (gustLv >= 7 || windLv >= 7) {
-    risk.push({ icon: '💨', or: 'ବତାସ ପ୍ରବଳ — ବିଜ୍ଞାପନ ଫଳକ, ସମୁଦ୍ର ପାଷାଣ ଓ ଉଚ୍ଚ ସ୍ଥାନ ଏଡ଼ାନ୍ତୁ; ଜଳ ପ୍ରକଳ୍ପ ସମ୍ଭବତଃ ବନ୍ଦ।', en: 'Strong wind — avoid billboards, sea rocks, high places; water projects likely closed.' });
+    risk.push({ icon: '💨', or: 'ବତାସ ପ୍ରବଳ — ଖୋଲା ଉଚ୍ଚ ସ୍ଥାନ ଓ ଅସୁରକ୍ଷିତ ଗଠନ ଏଡ଼ାନ୍ତୁ।', en: 'Strong wind — avoid exposed high places and unstable structures.' });
   }
   if (FOG.has(code)) {
-    risk.push({ icon: '🌫️', or: 'କୁୟାସ — ଦୃଶ୍ୟମାନତା କମ୍; ପାହାଡ଼ ଉପରୁ ଦୃଶ୍ୟ ସୀମିତ, ମାସ୍କ ରଖନ୍ତୁ।', en: 'Fog — low visibility; hilltop view limited; bring a mask.' });
+    risk.push({ icon: '🌫️', or: 'କୁୟାସ — ଦୃଶ୍ୟମାନତା କମ୍; ପାହାଡ଼ ଉପରୁ ଦୃଶ୍ୟ ସୀମିତ।', en: 'Fog — low visibility; hilltop views are limited.' });
   }
 
   // ---- Outfit / dress ----
@@ -128,9 +128,9 @@ function buildAdvice(c, d) {
   if (LIGHT_RAIN.has(code)) activity.push({ icon: '🌦️', or: 'ହାଲୁକା ବର୍ଷା — ରାସ୍ତା ପିଚ୍ଛିଳ, ପାଦଚାରୀ ସାବଧାନ।', en: 'Light rain — wet paths, walk carefully.' });
   if (hot) activity.push({ icon: '🌳', or: 'ଖୋଲା ସ୍ଥାନରେ ସମୟ କମ୍ ରଖନ୍ତୁ; ଛାଇଁରେ ବିଶ୍ରାମ ନିଅନ୍ତୁ।', en: 'Limit open-area time; rest in shade.' });
   if (uv >= 5) activity.push({ icon: '🕶️', or: 'ଅତିବଂଶ ସବଳ — ସୂର୍ଯ୍ୟରୁ ରକ୍ଷା କରନ୍ତୁ।', en: 'Strong UV — protect from the sun.' });
-  if (CLEAR.has(code)) activity.push({ icon: '🌅', or: 'ଆକାଶ ସ୍ୱଚ୍ଛ — ବାହାରେ ବୁଲିବା ଭଲ; ସୂର୍ଯ୍ୟୋଦୟ/ସୂର୍ଯ୍ୟାସ୍ତ ଦେଖନ୍ତୁ।', en: 'Clear — great for outdoor; catch sunrise/sunset.' });
-  if (CLOUDY.has(code)) activity.push({ icon: '📷', or: 'ଆଲୋକ ସୌମ୍ୟ — ଫଟୋ ପାଇଁ ଉତ୍ତମ; ଅଧିକ ସମୟ ବାହାରେ ବୁଲିପାରିବେ।', en: 'Soft light — good for photos; longer outdoor time.' });
-  if (windLv >= 5 || gustLv >= 5) activity.push({ icon: '🚤', or: 'ବତାସ ଅଧିକ — ସମୁଦ୍ର ନୌକା/କିଛି ଖୋଲା ପ୍ରକଳ୍ପ ବନ୍ଦ ହୋଇପାରେ।', en: 'Breezy — boat/attractions may close.' });
+  if (CLEAR.has(code)) activity.push({ icon: '🌅', or: 'ଆକାଶ ସ୍ୱଚ୍ଛ — ନିଶ୍ଚିତ ଦର୍ଶନ ସମୟ ଭିତରେ ଖୋଲା ସ୍ଥାନର ଯୋଜନା କରନ୍ତୁ।', en: 'Clear — plan outdoor time within confirmed visiting hours.' });
+  if (CLOUDY.has(code)) activity.push({ icon: '📷', or: 'ମେଘ ଥିଲେ ମଧ୍ୟ UV ଓ ଗରମ ଯାଞ୍ଚ କରନ୍ତୁ।', en: 'Cloud cover does not guarantee low UV or comfortable temperatures.' });
+  if (windLv >= 5 || gustLv >= 5) activity.push({ icon: '🚤', or: 'ବତାସ ଅଧିକ — ନିଜ ଚଢ଼ାଇ ଓ ଖୋଲା ସ୍ଥାନର ଯୋଜନା ପୁଣି ବିଚାର କରନ୍ତୁ।', en: 'Breezy — reconsider exposed hilltop plans.' });
 
   // ---- Items to carry ----
   if (precip >= 60 || LIGHT_RAIN.has(code)) items.push({ icon: '☂️', or: 'ଛତା / ରେନକୋଟ', en: 'Umbrella / raincoat' });
@@ -138,7 +138,6 @@ function buildAdvice(c, d) {
   if (uv >= 5) items.push({ icon: '🧴', or: 'ସୂର୍ୟ୍ୟତେଲ, ଚଶମା, ଟୋପି', en: 'Sunscreen, sunglasses, hat' });
   if (hot) items.push({ icon: '💧', or: 'ପର୍ୟାପ୍ତ ପାଣି ଓ ଗରମରୁ ରକ୍ଷା ସାମଗ୍ରୀ', en: 'Water & heat protection' });
   if (windLv >= 5 || gustLv >= 5) items.push({ icon: '🧢', or: 'ଟୋପି ଉଡ଼ିଯାଏ, ଢିଲା ପୋଶାକ ପିନ୍ଧିବେ ନାହିଁ', en: 'Hat may blow; avoid loose clothing' });
-  if (FOG.has(code)) items.push({ icon: '😷', or: 'ମାସ୍କ', en: 'Mask' });
 
   return { risk, outfit, activity, items };
 }
@@ -181,8 +180,8 @@ function transform(data) {
     windDir: cur.wind_direction_10m,
     gusts: cur.wind_gusts_10m,
     gustLevel: kmhToBeaufort(cur.wind_gusts_10m),
-    precipProb: cur.precipitation_probability,
-    uv: cur.uv_index,
+    precipProb: d.precipitation_probability_max[0],
+    uv: d.uv_index_max[0],
     isDay: cur.is_day,
     cloud: cur.cloud_cover,
     code: cur.weather_code,
@@ -200,8 +199,22 @@ function transform(data) {
   };
 }
 
+function validForecast(data) {
+  const numeric = value => typeof value === 'number' && Number.isFinite(value);
+  const current = ['temperature_2m','apparent_temperature','relative_humidity_2m','wind_speed_10m','wind_direction_10m','wind_gusts_10m','weather_code','is_day','cloud_cover'];
+  const daily = ['weather_code','temperature_2m_max','temperature_2m_min','precipitation_probability_max','precipitation_sum','uv_index_max','wind_gusts_10m_max','wind_speed_10m_max'];
+  const dates = data?.daily?.time;
+  return current.every(key => numeric(data?.current?.[key]))
+    && typeof data?.current?.time === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(data.current.time)
+    && Array.isArray(dates) && dates.length === 7
+    && dates.every(date => typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0,10) === date)
+    && daily.every(key => Array.isArray(data.daily[key]) && data.daily[key].length === 7 && data.daily[key].every(numeric))
+    && ['sunrise','sunset'].every(key => Array.isArray(data.daily[key]) && data.daily[key].length === 7 && data.daily[key].every(time => typeof time === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(time)));
+}
+const error = () => Response.json({error:'Weather temporarily unavailable'}, {status:502,headers:{'cache-control':'no-store'}});
+
 async function handleWeather(cache) {
-  const key = new Request('https://dhaulistupa.com/api/weather', { method: 'GET' });
+  const key = new Request('https://dhaulistupa.com/api/weather?format=2', { method: 'GET' });
   try {
     const hit = await cache.match(key);
     if (hit && Number(hit.headers.get('x-epoch') || 0) > Date.now() - CACHE_TTL * 1000) {
@@ -211,9 +224,11 @@ async function handleWeather(cache) {
     }
   } catch (_) { /* ignore cache read errors */ }
 
-  const upstream = await fetch(OPEN_METEO, { cf: { cacheTtl: UPSTREAM_TTL } });
-  if (!upstream.ok) return new Response(JSON.stringify({ error: 'upstream' }), { status: 502, headers: { 'content-type': 'application/json' } });
-  const payload = transform(await upstream.json());
+  const upstream = await fetch(OPEN_METEO, { cf: { cacheTtl: UPSTREAM_TTL }, signal: AbortSignal.timeout(6000) });
+  if (!upstream.ok) return error();
+  const data = await upstream.json();
+  if (!validForecast(data)) return error();
+  const payload = transform(data);
   const body = JSON.stringify(payload);
   const res = new Response(body, {
     headers: {
@@ -231,9 +246,18 @@ async function handleWeather(cache) {
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
-    if (url.pathname === '/api/weather' && request.method === 'GET') {
-      return handleWeather(caches.default);
+    if (url.hostname === 'dhaulistupa.com' && url.protocol === 'http:') {url.protocol='https:';return Response.redirect(url.href,308);}
+    const head=request.method==='HEAD';
+    const finish=response=>head?new Response(null,{status:response.status,headers:response.headers}):response;
+    if (url.pathname === '/api/weather') {
+      if (!['GET','HEAD'].includes(request.method)) return new Response(null,{status:405,headers:{Allow:'GET, HEAD'}});
+      try{return finish(await handleWeather(caches.default));}catch{return finish(error());}
     }
-    return env.ASSETS.fetch(request);
+    const explicitError=/^\/404(?:\.html|\/)?$/.test(url.pathname);
+    const response=explicitError?new Response(null,{status:404}):await env.ASSETS.fetch(request);
+    if(response.status!==404)return finish(response);
+    const page=await env.ASSETS.fetch(new Request(new URL('/404',url),{method:'GET'}));
+    const headers=new Headers(page.headers);headers.delete('location');headers.set('x-robots-tag','noindex');headers.set('cache-control','no-store');
+    return new Response(head?null:page.body,{status:404,headers});
   },
 };

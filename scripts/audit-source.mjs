@@ -10,7 +10,7 @@ for(const r of roots)walk(path.join(root,r));
 const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
 for(const [k,v] of Object.entries({...pkg.dependencies,...pkg.devDependencies})){if(/[\^~*]|latest/.test(v))fail.push(`floating dependency ${k}: ${v}`)}
 if(fs.existsSync(path.join(root,'pnpm-workspace.yaml')))fail.push('unexpected pnpm-workspace.yaml');
-for(const img of ['dhauli-hero.jpg','dhauli-front.jpg','dhauli-detail.jpg','dhauli-buddha.jpg','dhauli-view.jpg'])if(!fs.existsSync(path.join(root,'public/images',img)))fail.push(`missing local image: ${img}`);
+for(const img of ['dhauli-hero.jpg'])if(!fs.existsSync(path.join(root,'public/images',img)))fail.push(`missing local image: ${img}`);
 /* PWA assets referenced by BaseLayout / manifest.webmanifest. */
 for(const f of ['manifest.webmanifest','sw.js'])if(!fs.existsSync(path.join(root,'public',f)))fail.push(`missing PWA file: ${f}`);
 for(const i of ['icon-192.png','icon-512.png','maskable-512.png'])if(!fs.existsSync(path.join(root,'public/icons',i)))fail.push(`missing PWA icon: ${i}`);
