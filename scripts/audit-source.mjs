@@ -9,7 +9,8 @@ function walk(p){const s=fs.statSync(p);if(s.isDirectory()){for(const n of fs.re
 for(const r of roots)walk(path.join(root,r));
 const pkg=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
 for(const [k,v] of Object.entries({...pkg.dependencies,...pkg.devDependencies})){if(/[\^~*]|latest/.test(v))fail.push(`floating dependency ${k}: ${v}`)}
-if(fs.existsSync(path.join(root,'pnpm-workspace.yaml')))fail.push('unexpected pnpm-workspace.yaml');
+const nativePolicy = "allowBuilds:\n  esbuild@0.28.1 || 0.28.2: true\n  workerd@1.20260828.1: true\n";
+if(!fs.existsSync(path.join(root,'pnpm-workspace.yaml')) || fs.readFileSync(path.join(root,'pnpm-workspace.yaml'),'utf8') !== nativePolicy) fail.push('native build permissions must match the three reviewed locked versions');
 for(const img of ['dhauli-hero.jpg'])if(!fs.existsSync(path.join(root,'public/images',img)))fail.push(`missing local image: ${img}`);
 /* PWA assets referenced by BaseLayout / manifest.webmanifest. */
 for(const f of ['manifest.webmanifest','sw.js'])if(!fs.existsSync(path.join(root,'public',f)))fail.push(`missing PWA file: ${f}`);
