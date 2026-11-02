@@ -19,7 +19,7 @@ export const abs = (path: string): string | undefined =>
   SITE_URL ? new URL(path, `${SITE_URL}/`).toString() : undefined;
 
 /** The reviewed-on date that JSON-LD `dateModified` and the editorial footer reference. */
-export const CONTENT_DATE = '2026-10-23';
+export const CONTENT_DATE = '2026-11-02';
 
 export const entity = {
   /** Google-visible full name. Appears in title, H1 alt, JSON-LD, breadcrumb, alt text. */
@@ -60,7 +60,7 @@ export const entity = {
   ],
 
   ratingValue: 4.5,
-  reviewCount: 28524,
+  reviewCount: 28595,
 
   hours: { opens: '06:30', closes: '18:30' },
 } as const;

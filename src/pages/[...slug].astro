@@ -1,0 +1,245 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { CONTENT_DATE } from '../config';
+import { getGuideEnhancement } from '../data/guideEnhancements';
+import { getGuideBySlug, guides } from '../data/guides';
+
+export function getStaticPaths() {
+  return guides.map((guide) => ({
+    params: { slug: guide.slug },
+    props: { guide },
+  }));
+}
+
+const { guide } = Astro.props;
+const slugValue = Array.isArray(Astro.params.slug)
+  ? Astro.params.slug.join('/')
+  : Astro.params.slug ?? '';
+const currentGuide = guide ?? getGuideBySlug(slugValue);
+
+if (!currentGuide) {
+  throw new Error(`Guide not found for slug: ${slugValue}`);
+}
+
+const breadcrumbSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [
+    {
+      '@type': 'ListItem',
+      position: 1,
+      name: 'ଧଉଳି ଶାନ୍ତି ସ୍ତୂପ',
+      item: 'https://dhaulistupa.com/',
+    },
+    {
+      '@type': 'ListItem',
+      position: 2,
+      name: currentGuide.categoryEnglish,
+    },
+    {
+      '@type': 'ListItem',
+      position: 3,
+      name: currentGuide.h1Alt,
+      item: `https://dhaulistupa.com${currentGuide.path}`,
+    },
+  ],
+};
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: currentGuide.title,
+  description: currentGuide.description,
+  inLanguage: 'or',
+  mainEntityOfPage: `https://dhaulistupa.com${currentGuide.path}`,
+  dateModified: CONTENT_DATE,
+  author: {
+    '@type': 'Organization',
+    name: 'Dhauli Shanti Stupa Bhubaneswar Travel Guide',
+  },
+  about: {
+    '@type': 'TouristAttraction',
+    name: 'Dhauli Shanti Stupa',
+    url: 'https://dhaulistupa.com/',
+  },
+};
+
+const faqSchema = currentGuide.faqs.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: currentGuide.faqs.map((faq) => ({
+        '@type': 'Question',
+        name: faq.q,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.a,
+        },
+      })),
+    }
+  : undefined;
+
+const jsonLd = faqSchema
+  ? [breadcrumbSchema, articleSchema, faqSchema]
+  : [breadcrumbSchema, articleSchema];
+const enhancement = getGuideEnhancement(currentGuide);
+---
+<BaseLayout
+  title={currentGuide.title}
+  description={currentGuide.description}
+  path={currentGuide.path}
+  image="/images/dhauli-hero.jpg"
+  imageAlt={`${currentGuide.h1Alt} for Dhauli Shanti Stupa`}
+  jsonLd={jsonLd}
+  aboutAttraction={true}
+>
+  <section class="guide-hero">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href="/">ଧଉଳି ଶାନ୍ତି ସ୍ତୂପ</a></li>
+          <li><span>{currentGuide.category}</span></li>
+          <li><span aria-current="page">{currentGuide.h1Alt}</span></li>
+        </ol>
+      </nav>
+      <p class="eyebrow">
+        {currentGuide.category} · {currentGuide.priority}
+      </p>
+      <h1 class="title">
+        {currentGuide.h1}
+        <span class="h2-alt">{currentGuide.h1Alt}</span>
+      </h1>
+      <p class="lead">{currentGuide.intro}</p>
+      <div class="guide-facts">
+        {currentGuide.facts.map((fact) => (
+          <article class="card guide-fact">
+            <b>{fact.label}</b>
+            {fact.href ? <a href={fact.href}>{fact.value}</a> : <span>{fact.value}</span>}
+          </article>
+        ))}
+      </div>
+      <div class="toc">
+        <b>ଏହି ପୃଷ୍ଠାରେ</b>
+        <ol>
+          {currentGuide.sections.map((section) => (
+            <li><a href={`#${section.id}`}>{section.title}</a></li>
+          ))}
+          <li><a href="#page-use">ଏହି ପୃଷ୍ଠାକୁ କିପରି ବ୍ୟବହାର କରିବେ</a></li>
+          <li><a href="#verification">ପ୍ରକାଶ ପୂର୍ବରୁ ଯାଞ୍ଚ</a></li>
+          <li><a href="#publishing">ଏହି ପୃଷ୍ଠାର ଭୂମିକା</a></li>
+          <li><a href="#faq">ପ୍ରଶ୍ନୋତ୍ତର</a></li>
+          <li><a href="#sources">ସୂତ୍ର</a></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="wrap guide-shell">
+      <div class="guide-main">
+        {currentGuide.sections.map((section) => (
+          <section id={section.id} class="guide-section">
+            <p class="eyebrow">{section.eyebrow}</p>
+            <h2>{section.title}</h2>
+            {section.lead && <p class="guide-section-lead">{section.lead}</p>}
+            {section.paragraphs?.map((paragraph) => <p>{paragraph}</p>)}
+            {section.bullets && (
+              <ul>
+                {section.bullets.map((bullet) => <li>{bullet}</li>)}
+              </ul>
+            )}
+            {section.cards && (
+              <div class="guide-card-grid">
+                {section.cards.map((card) => (
+                  <article class="card guide-mini-card">
+                    <h3>{card.title}</h3>
+                    <p>{card.text}</p>
+                  </article>
+                ))}
+              </div>
+            )}
+            {section.note && <p class="guide-note">{section.note}</p>}
+          </section>
+        ))}
+
+        <section id="page-use" class="guide-section">
+          <p class="eyebrow">ବ୍ୟବହାର · ପଠକର ଉଦ୍ଦେଶ୍ୟ</p>
+          <h2>{enhancement.useTitle}</h2>
+          <p class="guide-section-lead">{enhancement.useLead}</p>
+          <ul>
+            {enhancement.useBullets.map((bullet) => <li>{bullet}</li>)}
+          </ul>
+        </section>
+
+        <section id="verification" class="guide-section">
+          <p class="eyebrow">ଯାଞ୍ଚ · ପ୍ରକାଶ ପୂର୍ବରୁ ଚେକ୍</p>
+          <h2>{enhancement.verifyTitle}</h2>
+          <ul>
+            {enhancement.verifyBullets.map((bullet) => <li>{bullet}</li>)}
+          </ul>
+        </section>
+
+        <section id="publishing" class="guide-section">
+          <p class="eyebrow">ସମ୍ପାଦକୀୟ ଭୂମିକା · ବିଷୟ ୟୋଜନା</p>
+          <h2>{enhancement.publishTitle}</h2>
+          {enhancement.publishParagraphs.map((paragraph) => <p>{paragraph}</p>)}
+          <p class="guide-note">
+            ଶେଷ ସମୀକ୍ଷା: {CONTENT_DATE}. ଯାତ୍ରା ପୂର୍ବରୁ ଯାତାୟାତ, ସୁବିଧା, event,
+            ଓ operating details ପୁଣି ଯାଞ୍ଚ କରିବା ଭଲ।
+          </p>
+        </section>
+
+        <section id="faq" class="guide-section">
+          <p class="eyebrow">ପ୍ରଶ୍ନୋତ୍ତର · FAQ</p>
+          <h2>ସାଧାରଣ ପ୍ରଶ୍ନ</h2>
+          <div class="faq">
+            {currentGuide.faqs.map((faq) => (
+              <details class="card">
+                <summary>{faq.q}</summary>
+                <p>{faq.a}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <section id="sources" class="guide-section">
+          <p class="eyebrow">ସୂତ୍ର</p>
+          <h2>ସୂତ୍ର ଓ ଯାଞ୍ଚ ତାରିଖ</h2>
+          <p>
+            ଶେଷ ସମୀକ୍ଷା: {CONTENT_DATE}. Dynamic visitor details ଯାତ୍ରା ପୂର୍ବରୁ ପୁଣି
+            ଯାଞ୍ଚ କରିବା ଭଲ।
+          </p>
+          <div class="sources">
+            {currentGuide.sources.map((source) => (
+              <a class="source-link" href={source.url}>
+                {source.label}
+              </a>
+            ))}
+          </div>
+        </section>
+      </div>
+
+      <aside class="guide-aside">
+        <div class="card guide-side-card">
+          <p class="eyebrow">ପରବର୍ତ୍ତୀ ପଦକ୍ଷେପ</p>
+          <h2>ଏହା ପରେ କଣ ପଢିବେ</h2>
+          <div class="guide-related-list">
+            {currentGuide.related.map((item) => (
+              <a class="guide-related-card" href={item.href}>
+                <strong>{item.title}</strong>
+                <span>{item.description}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div class="card guide-side-card">
+          <p class="eyebrow">ସମ୍ପାଦକୀୟ ଟୀକା</p>
+          <p class="guide-small">
+            ଏହି website ଏକ ସ୍ୱାଧୀନ, non-commercial guide। ଏହା ସ୍ମାରକ କିମ୍ବା ନିକଟସ୍ଥ
+            ବ୍ୟବସାୟର ଅଧିକୃତ ପରିଚାଳକ ବୋଲି ଦାବି କରୁନାହିଁ।
+          </p>
+        </div>
+      </aside>
+    </div>
+  </section>
+</BaseLayout>
