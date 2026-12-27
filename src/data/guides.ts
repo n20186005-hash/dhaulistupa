@@ -1014,7 +1014,7 @@ export const guides: Guide[] = [
     h1: 'ଧଉଳି ପାଖରେ ଖାଇବା',
     h1Alt: 'Restaurants near Dhauli Shanti Stupa',
     intro:
-      'ଖାଦ୍ୟ ପୃଷ୍ଠାରେ quality control ସବୁଠାରୁ ଦରକାରୀ। ଏହି site non-commercial ଥିବାରୁ ଆମର କାମ “best restaurant” ବୋଲି ପୁଷ୍ କରିବା ନୁହେଁ; ବରଂ ପଠକଙ୍କୁ route-fit meal planning ସାହାଯ୍ୟ ଦେବା।',
+      'ଖାଦ୍ୟ ପୃଷ୍ଠାରେ quality control ସବୁଠାରୁ ଦରକାରୀ। ଏହି independent site ଆମର କାମ “best restaurant” ବୋଲି ପୁଷ୍ କରିବା ନୁହେଁ; ବରଂ ପଠକଙ୍କୁ route-fit meal planning ସାହାଯ୍ୟ ଦେବା।',
     enIntro:
       'This page is a practical meal-planning guide, not a sponsored recommendation list. It should help users decide where in the route to eat and what type of stop they need.',
     facts: [
@@ -3529,7 +3529,7 @@ export const guides: Guide[] = [
           },
           {
             title: 'Keep neutral',
-            text: 'Avoid “best cafe” language when the site is meant to stay independent and non-commercial.',
+            text: 'Avoid “best cafe” language when the site is meant to stay independent.',
           },
           {
             title: 'Stay route-based',

@@ -1,5 +1,5 @@
 /* Dhauli Shanti Stupa guide — offline-capable service worker (PWA). */
-const CACHE = 'dhauli-v2';
+const CACHE = 'dhauli-v3';
 const PRECACHE = [
   '/',
   '/manifest.webmanifest',

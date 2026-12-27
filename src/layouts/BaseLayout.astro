@@ -19,7 +19,7 @@ const graph=site?{
   {'@type':'Organization','@id':`${site}/#organization`,
    name:`${entity.fullName} ${entity.city} Travel Guide`,
    url:`${site}/`,
-   description:'Independent, non-commercial visitor information project about Dhauli Shanti Stupa.',
+   description:'Independent visitor information project about Dhauli Shanti Stupa.',
    logo:{'@type':'ImageObject',url:absolute('/icons/icon-512.png'),width:512,height:512}},
   {'@type':'WebSite','@id':`${site}/#website`,
    url:`${site}/`,name:`${entity.fullName} ${entity.city} Travel Guide`,
@@ -32,7 +32,7 @@ const graph=site?{
  ]}:undefined;
 const pageJsonLd=graph?[graph,...jsonLd]:jsonLd;
 ---
-<!doctype html><html lang="or"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><title>{title}</title><meta name="description" content={description}/><meta name="theme-color" content="#17211f"/>
+<!doctype html><html lang="or"><head><meta name="google-adsense-account" content="ca-pub-9279583389810634" /><template data-adsense-disabled><script is:inline async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9279583389810634" crossorigin="anonymous"></script></template><meta charset="UTF-8"/><meta name="viewport" content="width=device-width"/><title>{title}</title><meta name="description" content={description}/><meta name="theme-color" content="#17211f"/>
 {canonical&&<link rel="canonical" href={canonical}/>} {noindex&&<meta name="robots" content="noindex,follow"/>}
 <meta property="og:type" content="website"/><meta property="og:site_name" content={`${entity.fullName} ${entity.city} Travel Guide`}/><meta property="og:locale" content="or_IN"/><meta property="og:title" content={ogTitle??title}/><meta property="og:description" content={description}/>{canonical&&<meta property="og:url" content={canonical}/>} {ogImage&&<meta property="og:image" content={ogImage}/>}{ogImage&&<meta property="og:image:alt" content={ogImageAlt}/>}<meta name="twitter:card" content="summary_large_image"/>{ogImage&&<meta name="twitter:image" content={ogImage}/>}{ogImage&&<meta name="twitter:image:alt" content={ogImageAlt}/>}
 <link rel="icon" href="/icons/favicon.svg" type="image/svg+xml"/><link rel="icon" href="/icons/favicon-32.png" sizes="32x32" type="image/png"/><link rel="icon" href="/icons/favicon-16.png" sizes="16x16" type="image/png"/><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" sizes="180x180"/><link rel="apple-touch-icon" href="/icons/icon-192.png" sizes="192x192"/><link rel="apple-touch-icon" href="/icons/icon-512.png" sizes="512x512"/>

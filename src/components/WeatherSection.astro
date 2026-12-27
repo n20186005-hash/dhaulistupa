@@ -1,67 +1,8 @@
----
-import { entity } from '../config';
-/* Model current weather + 7-day forecast with a tourist-facing advice
-   engine. The data + advice are produced server-side by /api/weather (worker.js)
-   and fetched here; this component only renders what the server returns — it
-   uses the existing Open-Meteo source attribution. */
----
-
 <section id="weather" class="section">
   <div class="wrap">
     <p class="eyebrow">ପାଣିପାଗ · Weather</p>
-    <h2 class="title">ବର୍ତ୍ତମାନ ପାଣିପାଗ ଓ ସାତ ଦିନର ପୂର୍ବାଭାସ<span class="h2-alt">Current Weather &amp; 7-Day Forecast at {entity.fullName}</span></h2>
-    <p class="lead">ଯାତ୍ରା ପୂର୍ବରୁ ପାଣିପାଗ ଦେଖନ୍ତୁ—ବର୍ଷା ହେବ କି, ନେଇ ଛତା ଆଣିବା ଆବଶ୍ୟକ କି, ପାହାଡ଼ ଚଢ଼ିବା ଠିକ୍ କି। ଏହା ନିକଟସ୍ଥ ଅଞ୍ଚଳର ମଡେଲ୍ ପୂର୍ବାଭାସ, ସ୍ତୂପ ଭିତର ମାପ ନୁହେଁ; ଯାତ୍ରା ଦିନି ମୌସମ ପାଇଁ ସ୍ଥାନୀୟ ସୂଚନା ଯାଞ୍ଚ କରନ୍ତୁ।</p>
-    <div class="wx-card card">
-      <div id="wx-current" class="wx-current"><span class="wx-loading">ପାଣିପାଗ ତଥ୍ୟ ଲୋଡ୍ ହେଉଛି…</span></div>
-      <div id="wx-risk" class="wx-risk" hidden></div>
-      <div class="wx-groups">
-        <div class="wx-group" id="g-outfit" hidden><h4>✅ ପୋଶାକ ପ୍ରସ୍ତୁତି · Outfit</h4><div class="wx-tags"></div></div>
-        <div class="wx-group" id="g-activity" hidden><h4>✅ ଖେଳାପଟଣା ଯୋଜନା · Activity</h4><div class="wx-tags"></div></div>
-        <div class="wx-group" id="g-items" hidden><h4>🎒 ସହଜେ ରଖନ୍ତୁ · Items</h4><div class="wx-tags"></div></div>
-      </div>
-      <div id="wx-daily" class="wx-grid"></div>
-    </div>
-    <p class="wx-src">ମୌସମ ତଥ୍ୟ ସ୍ରୋତ · Weather data: <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a></p>
+    <h2 class="title">ସରକାରୀ ପାଣିପାଗ ପୂର୍ବାନୁମାନ<span class="h2-alt">Official weather forecast</span></h2>
+    <p>ଯାତ୍ରା ପୂର୍ବରୁ ନିକଟସ୍ଥ ଭୁବନେଶ୍ୱରର ପାଣିପାଗ ପୂର୍ବାନୁମାନ ଦେଖନ୍ତୁ।</p>
+    <p class="wx-src"><a href="https://worldweather.wmo.int/en/city.html?cityId=525">Bhubaneshwar forecast · IMD via WMO</a></p>
   </div>
 </section>
-
-<script>
-  type AdviceItem = {icon:string;or:string;en:string};
-  type Day = {date:string;icon:string;textOr:string;textEn:string;tmax:number;tmin:number;precipProb:number;uvMax:number};
-  type WeatherData = {updated:string;current:{temp:number;feels:number;humidity:number;wind:number;windLevel:number;gusts:number;gustLevel:number;uv:number;precipProb:number;icon:string;textOr:string;textEn:string};daily:Day[];advice:{risk:AdviceItem[];outfit:AdviceItem[];activity:AdviceItem[];items:AdviceItem[]}};
-  const $ = (id:string) => document.getElementById(id);
-  const fmt = (n:number|null|undefined) => n==null?'–':Math.round(n);
-  const dateLocale = Intl.DateTimeFormat.supportedLocalesOf(['or-IN']).length ? 'or-IN' : 'en-IN';
-  const dayName = (iso:string) => new Date(iso+'T12:00:00+05:30').toLocaleDateString(dateLocale,{weekday:'short',day:'numeric',month:'short',timeZone:'Asia/Kolkata'});
-  const numeric = (value:unknown) => typeof value==='number' && Number.isFinite(value);
-  function valid(data:WeatherData):boolean {
-    if(!data?.current||!data.advice||typeof data.updated!=='string'||!/^\d{4}-\d{2}-\d{2}T/.test(data.updated)||!Array.isArray(data.daily)||data.daily.length!==7)return false;
-    const c=data.current;
-    return [c.temp,c.feels,c.humidity,c.wind,c.windLevel,c.gusts,c.gustLevel,c.uv,c.precipProb].every(numeric)
-      && [c.icon,c.textOr,c.textEn].every(v=>typeof v==='string'&&v.length>0)
-      && data.daily.every(d=>d&&/^\d{4}-\d{2}-\d{2}$/.test(d.date)&&Number.isFinite(Date.parse(d.date))&&[d.tmax,d.tmin,d.precipProb,d.uvMax].every(numeric)&&[d.icon,d.textOr,d.textEn].every(v=>typeof v==='string'))
-      && [data.advice.risk,data.advice.outfit,data.advice.activity,data.advice.items].every(items=>Array.isArray(items)&&items.every(item=>item&&[item.icon,item.or,item.en].every(v=>typeof v==='string')));
-  }
-  function fill(el:HTMLElement|null,items:AdviceItem[]) {
-    if(!el)return;
-    if(!items.length){el.hidden=true;return;}
-    el.hidden=false;const tags=el.querySelector('.wx-tags');if(!tags)return;
-    tags.innerHTML=items.map(it=>`<span class="wx-tag"><span class="wx-tico">${it.icon}</span><span>${it.or} <i>${it.en}</i></span></span>`).join('');
-  }
-  async function load(){
-    const cur=$('wx-current'),risk=$('wx-risk'),daily=$('wx-daily');if(!cur||!risk||!daily)return;
-    try{
-      const res=await fetch('/api/weather',{headers:{accept:'application/json'}});if(!res.ok)throw new Error('unavailable');
-      const data:WeatherData=await res.json();if(!valid(data))throw new Error('incomplete');const c=data.current;
-      cur.innerHTML=`<div class="wx-now"><span class="wx-ico">${c.icon}</span><span class="wx-temp">${fmt(c.temp)}°<small>C</small></span></div><div class="wx-meta"><span class="wx-cond">${c.textOr} · ${c.textEn}</span><span>ଅନୁଭୂତ ${fmt(c.feels)}° · Feels ${fmt(c.feels)}°C</span><span>ଆର୍ଦ୍ରତା ${fmt(c.humidity)}% · Humidity</span><span>ବାୟୁ ${c.windLevel} ସ୍ତର (${fmt(c.wind)} km/h) · Wind</span><span>ଝଡ଼ ${c.gustLevel} ସ୍ତର (${fmt(c.gusts)} km/h) · Gust</span><span>UV ଦିନର ସର୍ବାଧିକ ${fmt(c.uv)} · Daily maximum</span><span>ଆଜି ବର୍ଷା ସମ୍ଭାବନା ${fmt(c.precipProb)}% · Today’s rain chance</span><span>Data time (Asia/Kolkata): ${data.updated}</span></div>`;
-      const advice=data.advice;risk.hidden=!advice.risk.length;risk.innerHTML=advice.risk.map(it=>`<span class="wx-risk-item"><span>${it.icon}</span><span>${it.or} <i>${it.en}</i></span></span>`).join('');
-      fill($('g-outfit'),advice.outfit);fill($('g-activity'),advice.activity);fill($('g-items'),advice.items);
-      daily.innerHTML=data.daily.map(d=>`<div class="wx-day"><span class="wx-d">${dayName(d.date)}</span><span class="wx-dico">${d.icon}</span><span class="wx-dc">${d.textOr}</span><span class="wx-t">${fmt(d.tmax)}° / ${fmt(d.tmin)}°</span><span class="wx-p">🌧️ ${fmt(d.precipProb)}%</span></div>`).join('');
-    }catch{
-      cur.innerHTML='<span class="wx-loading">ପାଣିପାଗ ତଥ୍ୟ ଏବେ ଉପଲବ୍ଧ ନାହିଁ। (Weather data unavailable right now.)</span>';risk.hidden=true;daily.innerHTML='';
-      ['g-outfit','g-activity','g-items'].forEach(id=>{const el=$(id);if(el)el.hidden=true;});
-      const button=document.createElement('button');button.type='button';button.className='wx-retry';button.textContent='ପୁନର୍ବାର ଚେଷ୍ଟା · Retry';button.addEventListener('click',()=>location.reload());cur.appendChild(button);
-    }
-  }
-  load();
-</script>
